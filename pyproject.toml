@@ -24,6 +24,11 @@ dev = [
     "ruff>=0.8.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/munmo26/Backtest-Engine"
+Repository = "https://github.com/munmo26/Backtest-Engine"
+Issues = "https://github.com/munmo26/Backtest-Engine/issues"
+
 [project.scripts]
 backtest = "backtester.cli:main"
 
