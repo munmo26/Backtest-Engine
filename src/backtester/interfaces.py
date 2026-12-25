@@ -4,6 +4,7 @@ from collections.abc import Iterator, Sequence
 from datetime import datetime
 from typing import Protocol
 
+import numpy as np
 import polars as pl
 
 from backtester.events import (
@@ -28,6 +29,14 @@ class PointInTimeView(Protocol):
     def active_universe(self) -> frozenset[str]: ...
 
     def latest_bar(self, symbol: str) -> Bar | None: ...
+
+    def window(
+        self,
+        symbol: str,
+        field: str,
+        lookback: int,
+        adjusted: bool = True,
+    ) -> np.ndarray: ...
 
     def history(
         self,

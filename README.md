@@ -66,10 +66,14 @@ ruff check src strategies tests
 pytest -v --cov=backtester --cov-report=term-missing
 ```
 
-## Benchmark (Phase 1 Pure Python Baseline)
-Measured on `100 symbols x 500 days` (`46,792` bars) with `MovingAverageCrossStrategy`:
-- **DataFeed Indexing:** `0.283s`
-- **Event Loop + Metrics:** `1.885s` (`~24,820 bars/sec`)
+## Benchmark (Phase 1 Python + NumPy PIT Buffers)
+Measured with `MovingAverageCrossStrategy` (including daily double-entry accounting invariant checks):
+
+| Scale | Total Bars | DataFeed Indexing | Event Loop + Metrics | Throughput |
+|---|---:|---:|---:|---:|
+| `100 symbols x 500 days` (initial DataFrame path) | 46,792 | 0.283s | 1.885s | 24,820 bars/sec |
+| `200 symbols x 1,000 days` (NumPy PIT view) | 186,899 | 0.802s | 1.252s | 149,296 bars/sec |
+| `500 symbols x 2,520 days` (10y S&P 500 scale) | 1,181,253 | 5.207s | 8.369s | 141,143 bars/sec |
 
 ## Assumptions & Current Limitations
 - **Daily Bar Execution:** `MARKET` orders emitted on `Close[t]` fill on `Open[t+1]`; `LIMIT`/`STOP` fills use deterministic OHLC bounds without intraday tick reconstruction.

@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-import polars as pl
-
 from backtester.events import (
     MarketEvent,
     PortfolioSnapshot,
@@ -46,21 +44,17 @@ class MovingAverageCrossStrategy(BaseStrategy):
         if not symbols:
             return []
 
-        hist = data.history(symbols=symbols, lookback=self.slow_window, adjusted=True)
-        if hist.is_empty():
-            return []
-
         signals: list[SignalEvent] = []
-        grouped = hist.partition_by("symbol", as_dict=True)
+        fast_w = self.fast_window
+        slow_w = self.slow_window
 
         for sym in symbols:
-            sub: pl.DataFrame | None = grouped.get((sym,))
-            if sub is None or sub.height < self.slow_window:
+            closes = data.window(sym, "close", slow_w, adjusted=True)
+            if closes.size < slow_w:
                 continue
 
-            closes = sub["close"].to_list()
-            fast_ma = sum(closes[-self.fast_window :]) / self.fast_window
-            slow_ma = sum(closes[-self.slow_window :]) / self.slow_window
+            fast_ma = float(closes[-fast_w:].mean())
+            slow_ma = float(closes.mean())
 
             pos = portfolio.positions.get(sym)
             cur_qty = pos.quantity if pos is not None else 0.0

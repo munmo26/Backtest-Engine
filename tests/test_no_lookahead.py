@@ -183,3 +183,14 @@ def test_orders_strictly_fill_after_signal_timestamp() -> None:
     for fill in res.fills:
         if fill.symbol == "SYM_A":
             assert fill.reference_price == pytest.approx(ts_to_bars[fill.timestamp]["open"])
+
+def test_window_is_immutable_and_matches_history() -> None:
+    bars_df, actions_df = _build_synthetic_dataset(n_days=15)
+    feed = ParquetDataFeed(bars_df=bars_df, corporate_actions_df=actions_df)
+
+    for _ev in feed:
+        win = feed.view.window("SYM_A", "close", lookback=10, adjusted=True)
+        hist = feed.view.history(["SYM_A"], lookback=10, adjusted=True)
+        assert win.tolist() == pytest.approx(hist["close"].to_list())
+        with pytest.raises(ValueError, match="read-only"):
+            win[0] = -999.0
